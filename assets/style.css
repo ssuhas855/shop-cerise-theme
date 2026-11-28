@@ -1738,3 +1738,11 @@ input#preorder-flag,
 .card__heading.h3 .pcolorname {
 	font-size: 20px;
 }
+/* Signed-in customer avatar: match the size and line of the search icon and CART text */
+.header__icon--account shop-user-avatar {
+  --shop-avatar-size: 2.2rem;
+}
+.header__icon--account account-icon:has(shop-user-avatar) {
+  height: 22px;
+  align-items: center;
+}
