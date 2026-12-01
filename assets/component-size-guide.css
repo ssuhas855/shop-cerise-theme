@@ -128,3 +128,16 @@ html:has(.size-guide[open]) { overflow: hidden; }
 .size-guide__table td { padding-top: 1.75rem; line-height: 1; }
 .size-guide__photo figcaption { justify-content: flex-start; gap: 1rem; }
 .variant_box > .size-guide-trigger { grid-column: 1 / -1; justify-self: start; margin-top: 0.2rem; }
+/* Match the product tab labels (SIZE & FIT, DETAILS & CARE...) */
+.size-guide-trigger {
+  font-family: var(--font-nav-family);
+  font-style: var(--font-body-style);
+  font-weight: var(--font-nav-weight);
+  font-size: 12px;
+  letter-spacing: 1.7px;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  line-height: 1.4;
+}
+@media (max-width: 1199px) { .size-guide-trigger { font-size: 11px; } }
