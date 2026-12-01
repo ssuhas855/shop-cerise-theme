@@ -127,3 +127,4 @@ html:has(.size-guide[open]) { overflow: hidden; }
 .size-guide__table thead th { line-height: 1.5; }
 .size-guide__table td { padding-top: 1.75rem; line-height: 1; }
 .size-guide__photo figcaption { justify-content: flex-start; gap: 1rem; }
+.variant_box > .size-guide-trigger { grid-column: 1 / -1; justify-self: start; margin-top: 0.2rem; }

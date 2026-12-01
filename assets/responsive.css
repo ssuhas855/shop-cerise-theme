@@ -1556,3 +1556,31 @@ body div#insta-feed {
 }
 /* END 767px */ 
 
+
+/* Color swatches and length buttons share the same two columns so they line up */
+fieldset.product-form__input.input__Color .variant_box,
+fieldset.product-form__input.input__Size .variant_box {
+  display: grid;
+  grid-template-columns: repeat(2, 18rem);
+  column-gap: 2rem;
+  row-gap: 1.2rem;
+  justify-content: start;
+}
+fieldset.product-form__input.input__Color .variant_box > .swatch-item {
+  justify-self: center;
+  text-align: center;
+  margin: 0;
+}
+fieldset.product-form__input.input__Size .variant_box > label {
+  width: 100%;
+  margin: 0;
+  justify-content: center;
+  box-sizing: border-box;
+}
+@media (max-width: 749px) {
+  fieldset.product-form__input.input__Color .variant_box,
+  fieldset.product-form__input.input__Size .variant_box {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.2rem;
+  }
+}
