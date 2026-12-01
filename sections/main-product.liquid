@@ -760,7 +760,9 @@
     -%}
 
     <script type="application/ld+json">
-      {{ product | structured_data }}
+      {%- comment -%}Google product data: Shopify's structured data plus return policy, shipping and a description fallback. Keep in step with the Shipping & Returns tab and Merchant Center.{%- endcomment -%}
+       {%- capture offer_extras -%}"hasMerchantReturnPolicy":{"@type":"MerchantReturnPolicy","applicableCountry":"US","returnPolicyCategory":"https://schema.org/MerchantReturnFiniteReturnWindow","merchantReturnDays":14,"returnMethod":"https://schema.org/ReturnByMail","returnFees":"https://schema.org/FreeReturn"},"shippingDetails":{"@type":"OfferShippingDetails","shippingRate":{"@type":"MonetaryAmount","value":10,"currency":"USD"},"shippingDestination":{"@type":"DefinedRegion","addressCountry":"US"},"deliveryTime":{"@type":"ShippingDeliveryTime","handlingTime":{"@type":"QuantitativeValue","minValue":1,"maxValue":2,"unitCode":"DAY"},"transitTime":{"@type":"QuantitativeValue","minValue":3,"maxValue":7,"unitCode":"DAY"}}},{%- endcapture -%}
+       {%- assign offer_find = '"@type":"Offer",' -%}{%- assign offer_replace = offer_find | append: offer_extras -%}{%- assign sd = product | structured_data | replace: offer_find, offer_replace -%}{%- unless sd contains '"description":' -%}{%- assign fallback_description = product.metafields.global.description_tag | default: product.title | strip_html | strip -%}{%- capture context_replace -%}{"@context":"http://schema.org/","description":{{ fallback_description | json }},{%- endcapture -%}{%- assign sd = sd | replace_first: '{"@context":"http://schema.org/",', context_replace -%}{%- endunless -%}{{ sd }}
     </script>
   </div>
 </product-info>
