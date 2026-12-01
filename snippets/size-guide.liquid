@@ -1,0 +1,152 @@
+{% comment %}
+  Size guide panel for the product page. Content comes from the variant picker block settings.
+  Accepts:
+  - block: {Object} the variant_picker block
+  - section: {Object}
+{% endcomment %}
+{{ 'component-size-guide.css' | asset_url | stylesheet_tag }}
+<dialog class="size-guide" id="SizeGuide-{{ section.id }}" aria-labelledby="SizeGuideHeading-{{ section.id }}">
+  <div class="size-guide__inner">
+    <div class="size-guide__top">
+      <h2 class="size-guide__heading" tabindex="-1" autofocus id="SizeGuideHeading-{{ section.id }}">{{ block.settings.size_guide_heading | escape }}</h2>
+      <button type="button" class="size-guide__close" data-size-guide-close aria-label="{{ 'accessibility.close' | t }}">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg>
+      </button>
+    </div>
+
+    {%- if block.settings.size_guide_intro != blank -%}
+      <div class="size-guide__intro rte">{{ block.settings.size_guide_intro }}</div>
+    {%- endif -%}
+
+    {%- if block.settings.size_guide_show_photos -%}
+      {%- liquid
+        assign sg_label_1 = block.settings.size_guide_col_1 | downcase
+        assign sg_label_2 = block.settings.size_guide_col_2 | downcase
+        assign sg_img_1 = nil
+        assign sg_img_2 = nil
+        assign sg_img_1_front = false
+        assign sg_img_2_front = false
+        assign sg_prefs = block.settings.size_guide_photo_files | downcase | split: ','
+        for m in product.media
+          if m.media_type != 'image'
+            continue
+          endif
+          assign sg_alt = m.alt | downcase
+          assign sg_src = m.preview_image.src | downcase
+          assign sg_pref = false
+          for sg_f in sg_prefs
+            assign sg_ff = sg_f | strip
+            if sg_ff != blank and sg_src contains sg_ff
+              assign sg_pref = true
+            endif
+          endfor
+          if sg_pref
+            assign sg_alt = sg_alt | append: ' front'
+          endif
+          if sg_alt contains sg_label_1
+            if sg_img_1 == nil or sg_img_1_front == false and sg_alt contains 'front' or sg_img_1_front == false and sg_alt contains 'full length'
+              assign sg_img_1 = m
+              if sg_alt contains 'front'
+                assign sg_img_1_front = true
+              endif
+            endif
+          elsif sg_alt contains sg_label_2
+            if sg_img_2 == nil or sg_img_2_front == false and sg_alt contains 'front' or sg_img_2_front == false and sg_alt contains 'full length'
+              assign sg_img_2 = m
+              if sg_alt contains 'front'
+                assign sg_img_2_front = true
+              endif
+            endif
+          endif
+        endfor
+      -%}
+      {%- if sg_img_1 or sg_img_2 -%}
+        <div class="size-guide__photos">
+          {%- if sg_img_1 -%}
+            <figure class="size-guide__photo">
+              {{ sg_img_1.preview_image | image_url: width: 600 | image_tag: loading: 'lazy', sizes: '(min-width: 750px) 220px, 45vw', alt: sg_img_1.alt }}
+              <figcaption>{{ block.settings.size_guide_col_1 | escape }} <span>{{ block.settings.size_guide_row_1_col_1 | escape }}</span></figcaption>
+            </figure>
+          {%- endif -%}
+          {%- if sg_img_2 -%}
+            <figure class="size-guide__photo">
+              {{ sg_img_2.preview_image | image_url: width: 600 | image_tag: loading: 'lazy', sizes: '(min-width: 750px) 220px, 45vw', alt: sg_img_2.alt }}
+              <figcaption>{{ block.settings.size_guide_col_2 | escape }} <span>{{ block.settings.size_guide_row_1_col_2 | escape }}</span></figcaption>
+            </figure>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+
+    <figure class="size-guide__figure">
+      <svg viewBox="-59 4 370 296" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true">
+        <path d="M110 22 L76 32 L28 112 L50 126 L78 86 L78 282 L174 282 L174 86 L202 126 L224 112 L176 32 L142 22"/>
+        <path d="M110 22 L126 98 L142 22"/>
+        <path d="M126 98 L116 282"/>
+        <path d="M78 152 L174 152 M78 160 L174 160"/>
+        <rect x="143" y="149" width="14" height="14" fill="#F7DAC7"/>
+        <path d="M146 163 L136 206 L145 208 L151 163 Z" fill="#F7DAC7"/>
+        <path d="M151 163 L161 203 L170 200 L156 163 Z" fill="#F7DAC7"/>
+        <path d="M110 22 L10 22 M78 282 L10 282" stroke-dasharray="2 4" stroke-width="1"/>
+        <path d="M10 22 L10 282 M5 22 L15 22 M5 282 L15 282" stroke-width="1.2"/>
+        <path d="M186 26 L234 106 M181 29 L191 23 M229 109 L239 103" stroke-width="1.2"/>
+        <text class="size-guide__label" x="-6" y="152" transform="rotate(-90 -6 152)" text-anchor="middle" stroke="none">{{ block.settings.size_guide_row_1 | escape }}</text>
+        <text class="size-guide__label" x="232" y="54" stroke="none">{{ block.settings.size_guide_row_2 | escape }}</text>
+      </svg>
+    </figure>
+
+    <table class="size-guide__table">
+      <thead>
+        <tr>
+          <th scope="col"><span class="visually-hidden">{{ block.settings.size_guide_heading | escape }}</span></th>
+          <th scope="col">{{ block.settings.size_guide_col_1 | escape | replace: " ", "<br>" }}</th>
+          <th scope="col">{{ block.settings.size_guide_col_2 | escape | replace: " ", "<br>" }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">{{ block.settings.size_guide_row_1 | escape }}{%- if block.settings.size_guide_row_1_note != blank -%}<span class="size-guide__note">{{ block.settings.size_guide_row_1_note | escape }}</span>{%- endif -%}</th>
+          <td>{{ block.settings.size_guide_row_1_col_1 | escape }}</td>
+          <td>{{ block.settings.size_guide_row_1_col_2 | escape }}</td>
+        </tr>
+        <tr>
+          <th scope="row">{{ block.settings.size_guide_row_2 | escape }}{%- if block.settings.size_guide_row_2_note != blank -%}<span class="size-guide__note">{{ block.settings.size_guide_row_2_note | escape }}</span>{%- endif -%}</th>
+          <td>{{ block.settings.size_guide_row_2_col_1 | escape }}</td>
+          <td>{{ block.settings.size_guide_row_2_col_2 | escape }}</td>
+        </tr>
+        {%- if block.settings.size_guide_row_3 != blank -%}
+          <tr class="size-guide__row--text">
+            <th scope="row">{{ block.settings.size_guide_row_3 | escape }}</th>
+            <td>{{ block.settings.size_guide_row_3_col_1 | escape }}</td>
+            <td>{{ block.settings.size_guide_row_3_col_2 | escape }}</td>
+          </tr>
+        {%- endif -%}
+      </tbody>
+    </table>
+
+    {%- if block.settings.size_guide_footer != blank -%}
+      <div class="size-guide__footer rte">{{ block.settings.size_guide_footer }}</div>
+    {%- endif -%}
+  </div>
+</dialog>
+<script>
+  (function () {
+    if (window.__sizeGuideBound) return;
+    window.__sizeGuideBound = true;
+    document.addEventListener('click', function (event) {
+      var opener = event.target.closest('[data-size-guide-open]');
+      if (opener) {
+        var dialog = document.getElementById(opener.getAttribute('aria-controls'));
+        if (dialog && dialog.showModal) { event.preventDefault(); dialog.showModal(); }
+        return;
+      }
+      if (event.target.closest('[data-size-guide-close]')) {
+        event.target.closest('dialog').close();
+        return;
+      }
+      if (event.target.matches && event.target.matches('dialog.size-guide')) {
+        event.target.close();
+      }
+    });
+  })();
+</script>

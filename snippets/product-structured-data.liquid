@@ -1,0 +1,24 @@
+{%- comment -%}
+  Product structured data for Google.
+  Starts from Shopify's own output (product | structured_data) and adds:
+  - return policy (14 days, free returns by mail, US)
+  - shipping details ($10 flat FedEx Ground, 1-2 day handling, 3-7 day transit, US)
+  - a description fallback for products whose description field is empty
+  Keep these in step with the Shipping & Returns tab and Google Merchant Center.
+  Usage: render 'product-structured-data', product: product
+{%- endcomment -%}
+{%- capture offer_extras -%}
+"hasMerchantReturnPolicy":{"@type":"MerchantReturnPolicy","applicableCountry":"US","returnPolicyCategory":"https://schema.org/MerchantReturnFiniteReturnWindow","merchantReturnDays":14,"returnMethod":"https://schema.org/ReturnByMail","returnFees":"https://schema.org/FreeReturn"},"shippingDetails":{"@type":"OfferShippingDetails","shippingRate":{"@type":"MonetaryAmount","value":10,"currency":"USD"},"shippingDestination":{"@type":"DefinedRegion","addressCountry":"US"},"deliveryTime":{"@type":"ShippingDeliveryTime","handlingTime":{"@type":"QuantitativeValue","minValue":1,"maxValue":2,"unitCode":"DAY"},"transitTime":{"@type":"QuantitativeValue","minValue":3,"maxValue":7,"unitCode":"DAY"}}},
+{%- endcapture -%}
+{%- assign offer_find = '"@type":"Offer",' -%}
+{%- assign offer_replace = offer_find | append: offer_extras -%}
+{%- assign sd = product | structured_data | replace: offer_find, offer_replace -%}
+{%- unless sd contains '"description":' -%}
+  {%- assign fallback_description = product.metafields.global.description_tag | default: product.title | strip_html | strip -%}
+  {%- assign context_find = '{"@context":"http://schema.org/",' -%}
+  {%- capture context_replace -%}{"@context":"http://schema.org/","description":{{ fallback_description | json }},{%- endcapture -%}
+  {%- assign sd = sd | replace_first: context_find, context_replace -%}
+{%- endunless -%}
+<script type="application/ld+json">
+  {{ sd }}
+</script>

@@ -35,6 +35,7 @@
             <span class="hide" data-selected-value>
               {{- option.selected_value -}}
             </span>
+            {%- render 'size-guide-trigger', block: block, option: option, section: section -%}
           </legend>
 
 <div class="variant_box">
@@ -49,7 +50,7 @@
 
       {%- elsif picker_type == 'button' -%}
         <fieldset class="js product-form__input product-form__input--pill">
-          <legend class="form__label h5">{{ option.name }}</legend>
+          <legend class="form__label h5">{{ option.name }}{%- render 'size-guide-trigger', block: block, option: option, section: section -%}</legend>
           <div class="variant_box">
           {% render 'product-variant-options',
             product: product,

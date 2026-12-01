@@ -495,6 +495,17 @@
 
               {%- when 'variant_picker' -%}
                 {% render 'product-variant-picker', product: product, block: block, product_form_id: product_form_id %}
+                {%- liquid
+                  assign sg_has_option = false
+                  for opt in product.options
+                    if opt == block.settings.size_guide_option
+                      assign sg_has_option = true
+                    endif
+                  endfor
+                -%}
+                {%- if block.settings.show_size_guide and sg_has_option -%}
+                  {% render 'size-guide', block: block, section: section, product: product %}
+                {%- endif -%}
               {%- when 'buy_buttons' -%}
 
               {% comment %}
@@ -759,11 +770,7 @@
       endif
     -%}
 
-    <script type="application/ld+json">
-      {%- comment -%}Google product data: Shopify's structured data plus return policy, shipping and a description fallback. Keep in step with the Shipping & Returns tab and Merchant Center.{%- endcomment -%}
-       {%- capture offer_extras -%}"hasMerchantReturnPolicy":{"@type":"MerchantReturnPolicy","applicableCountry":"US","returnPolicyCategory":"https://schema.org/MerchantReturnFiniteReturnWindow","merchantReturnDays":14,"returnMethod":"https://schema.org/ReturnByMail","returnFees":"https://schema.org/FreeReturn"},"shippingDetails":{"@type":"OfferShippingDetails","shippingRate":{"@type":"MonetaryAmount","value":10,"currency":"USD"},"shippingDestination":{"@type":"DefinedRegion","addressCountry":"US"},"deliveryTime":{"@type":"ShippingDeliveryTime","handlingTime":{"@type":"QuantitativeValue","minValue":1,"maxValue":2,"unitCode":"DAY"},"transitTime":{"@type":"QuantitativeValue","minValue":3,"maxValue":7,"unitCode":"DAY"}}},{%- endcapture -%}
-       {%- assign offer_find = '"@type":"Offer",' -%}{%- assign offer_replace = offer_find | append: offer_extras -%}{%- assign sd = product | structured_data | replace: offer_find, offer_replace -%}{%- unless sd contains '"description":' -%}{%- assign fallback_description = product.metafields.global.description_tag | default: product.title | strip_html | strip -%}{%- capture context_replace -%}{"@context":"http://schema.org/","description":{{ fallback_description | json }},{%- endcapture -%}{%- assign sd = sd | replace_first: '{"@context":"http://schema.org/",', context_replace -%}{%- endunless -%}{{ sd }}
-    </script>
+    {%- render 'product-structured-data', product: product -%}
   </div>
 </product-info>
 
@@ -944,6 +951,29 @@
           ],
           "default": "circle"
         }
+        ,
+        { "type": "header", "content": "Size guide" },
+        { "type": "checkbox", "id": "show_size_guide", "label": "Show size guide link", "default": true },
+        { "type": "text", "id": "size_guide_option", "label": "Show link next to this option", "info": "Option name, e.g. Size", "default": "Size" },
+        { "type": "text", "id": "size_guide_link", "label": "Link label", "default": "Size guide" },
+        { "type": "text", "id": "size_guide_heading", "label": "Heading", "default": "Find your length" },
+        { "type": "richtext", "id": "size_guide_intro", "label": "Intro", "default": "<p>Every Cerise housecoat has the same roomy, oversized comfort fit. The only difference between sizes is the length.</p>" },
+        { "type": "checkbox", "id": "size_guide_show_photos", "label": "Show photos of each length", "info": "Uses this product's photos whose alt text includes the column labels, e.g. Petite length", "default": true },
+        { "type": "text", "id": "size_guide_photo_files", "label": "Preferred photos", "info": "Optional. Image file names to use first, separated by commas", "default": "clementine-violet-regular-1" },
+        { "type": "text", "id": "size_guide_col_1", "label": "Column 1 label", "default": "Petite length" },
+        { "type": "text", "id": "size_guide_col_2", "label": "Column 2 label", "default": "Regular length" },
+        { "type": "text", "id": "size_guide_row_1", "label": "Row 1 label", "default": "Length" },
+        { "type": "text", "id": "size_guide_row_1_note", "label": "Row 1 detail", "default": "Top of shoulder to hem" },
+        { "type": "text", "id": "size_guide_row_1_col_1", "label": "Row 1, column 1", "default": "45\"" },
+        { "type": "text", "id": "size_guide_row_1_col_2", "label": "Row 1, column 2", "default": "51\"" },
+        { "type": "text", "id": "size_guide_row_2", "label": "Row 2 label", "default": "Sleeve" },
+        { "type": "text", "id": "size_guide_row_2_note", "label": "Row 2 detail", "default": "Shoulder to cuff" },
+        { "type": "text", "id": "size_guide_row_2_col_1", "label": "Row 2, column 1", "default": "22\"" },
+        { "type": "text", "id": "size_guide_row_2_col_2", "label": "Row 2, column 2", "default": "22\"" },
+        { "type": "text", "id": "size_guide_row_3", "label": "Row 3 label", "info": "Leave blank to hide this row" },
+        { "type": "text", "id": "size_guide_row_3_col_1", "label": "Row 3, column 1", "default": "5'4\" and under" },
+        { "type": "text", "id": "size_guide_row_3_col_2", "label": "Row 3, column 2", "default": "5'5\" and up" },
+        { "type": "richtext", "id": "size_guide_footer", "label": "Footer note", "default": "<p>Not sure which length to choose? Email us at <a href=\"mailto:hello@cerise-goods.com\">hello@cerise-goods.com</a> and we'll help. Returns are free within 14 days.</p>" }
       ]
     },
     {
