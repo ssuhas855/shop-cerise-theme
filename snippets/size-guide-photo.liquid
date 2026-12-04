@@ -1,0 +1,26 @@
+{% comment %}
+  One size guide photo, with an optional zoom/shift so the model's height lines up across the pair.
+  Accepts:
+  - media: {Object} product media (image)
+  - adjust: {String} lines of "file-name-part: zoom% shift%", e.g. "burgundy-blue-regular-2: 104.4 -3.6"
+{% endcomment %}
+{%- liquid
+  assign sgp_src = media.preview_image.src | downcase
+  assign sgp_style = ''
+  assign sgp_lines = adjust | newline_to_br | split: '<br />'
+  for sgp_line in sgp_lines
+    assign sgp_parts = sgp_line | strip | split: ':'
+    if sgp_parts.size == 2
+      assign sgp_key = sgp_parts[0] | strip | downcase
+      if sgp_key != blank and sgp_src contains sgp_key
+        assign sgp_vals = sgp_parts[1] | strip | split: ' '
+        assign sgp_zoom = sgp_vals[0] | default: 100 | times: 1.0 | divided_by: 100
+        assign sgp_shift = sgp_vals[1] | default: 0
+        assign sgp_style = 'transform: translateY(' | append: sgp_shift | append: '%) scale(' | append: sgp_zoom | append: ');'
+      endif
+    endif
+  endfor
+-%}
+<div class="size-guide__photo-frame">
+  {{ media.preview_image | image_url: width: 600 | image_tag: loading: 'lazy', sizes: '(min-width: 750px) 220px, 45vw', alt: media.alt, style: sgp_style }}
+</div>

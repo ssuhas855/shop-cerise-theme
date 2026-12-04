@@ -67,13 +67,13 @@
         <div class="size-guide__photos">
           {%- if sg_img_1 -%}
             <figure class="size-guide__photo">
-              {{ sg_img_1.preview_image | image_url: width: 600 | image_tag: loading: 'lazy', sizes: '(min-width: 750px) 220px, 45vw', alt: sg_img_1.alt }}
+              {%- render 'size-guide-photo', media: sg_img_1, adjust: block.settings.size_guide_photo_adjust -%}
               <figcaption>{{ block.settings.size_guide_col_1 | escape }} <span>{{ block.settings.size_guide_row_1_col_1 | escape }}</span></figcaption>
             </figure>
           {%- endif -%}
           {%- if sg_img_2 -%}
             <figure class="size-guide__photo">
-              {{ sg_img_2.preview_image | image_url: width: 600 | image_tag: loading: 'lazy', sizes: '(min-width: 750px) 220px, 45vw', alt: sg_img_2.alt }}
+              {%- render 'size-guide-photo', media: sg_img_2, adjust: block.settings.size_guide_photo_adjust -%}
               <figcaption>{{ block.settings.size_guide_col_2 | escape }} <span>{{ block.settings.size_guide_row_1_col_2 | escape }}</span></figcaption>
             </figure>
           {%- endif -%}
