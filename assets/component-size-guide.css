@@ -141,3 +141,6 @@ html:has(.size-guide[open]) { overflow: hidden; }
   line-height: 1.4;
 }
 @media (max-width: 1199px) { .size-guide-trigger { font-size: 11px; } }
+.size-guide__photo-note { margin: -1.2rem 0 2.4rem; font-size: 1.2rem; opacity: 0.75; }
+.size-guide__photo-note { margin: 0 0 0.8rem; text-align: left; font-size: 1.2rem; opacity: 0.75; }
+.size-guide__photo-note { font-size: 1.4rem; line-height: 1.6; opacity: 1; margin: 0 0 1rem; }

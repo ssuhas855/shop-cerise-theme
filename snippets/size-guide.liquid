@@ -61,6 +61,9 @@
         endfor
       -%}
       {%- if sg_img_1 or sg_img_2 -%}
+        {%- if block.settings.size_guide_photo_note != blank -%}
+          <p class="size-guide__photo-note">{{ block.settings.size_guide_photo_note | escape }}</p>
+        {%- endif -%}
         <div class="size-guide__photos">
           {%- if sg_img_1 -%}
             <figure class="size-guide__photo">
